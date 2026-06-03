@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Sistema Escolar</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial,sans-serif;
+}
+
+body{
+display:flex;
+height:100vh;
+background:#f4f6f9;
+}
+
+.sidebar{
+width:250px;
+background:#1f2937;
+color:white;
+padding:20px;
+}
+
+.sidebar h2{
+margin-bottom:20px;
+}
+
+.menu-item{
+padding:12px;
+cursor:pointer;
+border-radius:6px;
+margin-bottom:5px;
+}
+
+.menu-item:hover{
+background:#374151;
+}
+
+.content{
+flex:1;
+padding:25px;
+overflow:auto;
+}
+
+.card{
+background:white;
+padding:20px;
+border-radius:10px;
+box-shadow:0 2px 5px rgba(0,0,0,.1);
+}
+
+input,select{
+width:100%;
+padding:10px;
+margin:5px 0;
+}
+
+button{
+padding:10px 15px;
+cursor:pointer;
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+margin-top:20px;
+}
+
+table th,
+table td{
+border:1px solid #ddd;
+padding:10px;
+}
+
+table th{
+background:#eee;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="sidebar">
+
+<h2>🏫 Escola</h2>
+
+<div class="menu-item" onclick="abrir('inicio')">
+Dashboard
+</div>
+
+<div class="menu-item" onclick="abrir('alunos')">
+Alunos
+</div>
+
+<div class="menu-item" onclick="abrir('professores')">
+Professores
+</div>
+
+<div class="menu-item" onclick="abrir('turmas')">
+Turmas
+</div>
+
+<div class="menu-item" onclick="abrir('disciplinas')">
+Disciplinas
+</div>
+
+<div class="menu-item" onclick="abrir('notas')">
+Notas
+</div>
+
+<div class="menu-item" onclick="abrir('frequencia')">
+Frequência
+</div>
+
+</div>
+
+<div class="content">
+
+<div id="conteudo"></div>
+
+</div>
+
+<script>
+
+const API_URL = "https://script.google.com/macros/s/AKfycbyqaEihJEYjEcdAs0_Rvxa5tJwDhm3NdeJ6goDvmbdR-ny6UaurPk03M8jSFfb8_JXP7A/exec";
+
+function abrir(tela){
+
+if(tela==="inicio"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+<h1>Painel Escolar</h1>
+<p>Bem-vindo ao sistema.</p>
+</div>
+
+`;
+
+}
+
+if(tela==="alunos"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Cadastrar Aluno</h2>
+
+<input id="nomeAluno" placeholder="Nome">
+
+<input id="nascimentoAluno" type="date">
+
+<input id="turmaAluno" placeholder="Turma">
+
+<button onclick="salvarAluno()">
+Salvar
+</button>
+
+<div id="listaAlunos"></div>
+
+</div>
+
+`;
+
+listarAlunos();
+
+}
+
+if(tela==="professores"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Cadastro de Professores</h2>
+
+<input placeholder="Nome">
+
+<input placeholder="Disciplina">
+
+<button>
+Salvar
+</button>
+
+</div>
+
+`;
+
+}
+
+if(tela==="turmas"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Cadastro de Turmas</h2>
+
+<input placeholder="Nome da Turma">
+
+<button>
+Salvar
+</button>
+
+</div>
+
+`;
+
+}
+
+if(tela==="disciplinas"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Cadastro de Disciplinas</h2>
+
+<input placeholder="Nome da Disciplina">
+
+<button>
+Salvar
+</button>
+
+</div>
+
+`;
+
+}
+
+if(tela==="notas"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Lançamento de Notas</h2>
+
+<input placeholder="Aluno">
+
+<input placeholder="Disciplina">
+
+<input placeholder="Nota">
+
+<button>
+Salvar
+</button>
+
+</div>
+
+`;
+
+}
+
+if(tela==="frequencia"){
+
+document.getElementById("conteudo").innerHTML=`
+
+<div class="card">
+
+<h2>Frequência</h2>
+
+<input placeholder="Aluno">
+
+<select>
+<option>Presente</option>
+<option>Falta</option>
+</select>
+
+<button>
+Salvar
+</button>
+
+</div>
+
+`;
+
+}
+
+}
+
+async function salvarAluno(){
+
+const nome =
+document.getElementById("nomeAluno").value;
+
+const nascimento =
+document.getElementById("nascimentoAluno").value;
+
+const turma =
+document.getElementById("turmaAluno").value;
+
+const resposta = await fetch(API_URL,{
+
+method:"POST",
+
+body:JSON.stringify({
+
+acao:"cadastrarAluno",
+nome,
+nascimento,
+turma
+
+})
+
+});
+
+const dados = await resposta.json();
+
+if(dados.sucesso){
+
+alert("Aluno cadastrado");
+
+listarAlunos();
+
+}
+
+}
+
+async function listarAlunos(){
+
+const resposta = await fetch(API_URL,{
+
+method:"POST",
+
+body:JSON.stringify({
+acao:"listarAlunos"
+})
+
+});
+
+const dados = await resposta.json();
+
+let html = `
+<table>
+<tr>
+<th>ID</th>
+<th>Nome</th>
+<th>Nascimento</th>
+<th>Turma</th>
+</tr>
+`;
+
+for(let i=1;i<dados.alunos.length;i++){
+
+html += `
+<tr>
+<td>${dados.alunos[i][0]}</td>
+<td>${dados.alunos[i][1]}</td>
+<td>${dados.alunos[i][2]}</td>
+<td>${dados.alunos[i][3]}</td>
+</tr>
+`;
+
+}
+
+html += "</table>";
+
+document.getElementById("listaAlunos").innerHTML =
+html;
+
+}
+
+abrir("inicio");
+
+</script>
+
+</body>
+</html>
